@@ -1,0 +1,192 @@
+server:
+  port: 8080
+  shutdown: graceful
+
+spring:
+  application:
+    name: api-gateway
+  lifecycle:
+    timeout-per-shutdown-phase: 15s
+
+  cloud:
+    gateway:
+      # =========================================================================
+      # 1. GLOBAL CORS CONFIGURATION
+      # =========================================================================
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost:3000"     # React SPA Dev Server
+              - "http://localhost:5173"     # Vite Dev Server
+              - "http://localhost:80"       # Web Container Ingress (Nginx)
+              - "http://localhost"          # Standard Localhost HTTP
+              - "https://lms.edu.vn"        # Production Domain
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - PATCH
+              - OPTIONS
+              - HEAD
+            allowedHeaders:
+              - Authorization
+              - Content-Type
+              - X-Requested-With
+              - Accept
+              - Origin
+              - Access-Control-Request-Method
+              - Access-Control-Request-Headers
+              - Idempotency-Key
+              - X-Device-Id
+            exposedHeaders:
+              - Authorization
+              - Content-Disposition
+              - X-Total-Count
+              - Idempotency-Key
+            allowCredentials: true
+            maxAge: 3600                    # Preflight Cache 1 hour
+
+      # =========================================================================
+      # 2. DEFAULT ROUTE TIMEOUTS (CONNECT & RESPONSE)
+      # =========================================================================
+      httpclient:
+        connect-timeout: 3000               # 3 seconds connect timeout
+        response-timeout: 10s               # 10 seconds global response timeout
+        pool:
+          type: ELASTIC
+          max-idle-time: 30s
+          max-connections: 1000
+
+      # =========================================================================
+      # 3. ROUTE PREDICATES & FILTERS FOR 6 CORE SERVICES
+      # =========================================================================
+      routes:
+        # -----------------------------------------------------------------------
+        # ROUTE 1: Community Service - Course Reviews (Order: 1 - High Priority)
+        # -----------------------------------------------------------------------
+        - id: community-course-reviews-route
+          uri: ${COMMUNITY_SERVICE_URL:http://community-service:8085}
+          order: 1
+          predicates:
+            - Path=/api/v1/courses/*/reviews/**, /api/v1/courses/{id}/reviews/**
+          filters:
+            - AddRequestHeader=X-Gateway-Forwarded, lms-api-gateway
+            - PreserveHostHeader
+
+        # -----------------------------------------------------------------------
+        # ROUTE 2: Community Service - Course Announcements (Order: 2)
+        # -----------------------------------------------------------------------
+        - id: community-course-announcements-route
+          uri: ${COMMUNITY_SERVICE_URL:http://community-service:8085}
+          order: 2
+          predicates:
+            - Path=/api/v1/courses/*/announcements/**, /api/v1/courses/{id}/announcements/**
+          filters:
+            - AddRequestHeader=X-Gateway-Forwarded, lms-api-gateway
+            - PreserveHostHeader
+
+        # -----------------------------------------------------------------------
+        # ROUTE 3: Community Service - Lesson Q&A Discussions (Order: 3)
+        # -----------------------------------------------------------------------
+        - id: community-lesson-qa-route
+          uri: ${COMMUNITY_SERVICE_URL:http://community-service:8085}
+          order: 3
+          predicates:
+            - Path=/api/v1/lessons/*/qa/**, /api/v1/lessons/{id}/qa/**
+          filters:
+            - AddRequestHeader=X-Gateway-Forwarded, lms-api-gateway
+            - PreserveHostHeader
+
+        # -----------------------------------------------------------------------
+        # ROUTE 4: Auth & Identity Service (Order: 10)
+        # -----------------------------------------------------------------------
+        - id: auth-service-route
+          uri: ${AUTH_SERVICE_URL:http://auth-service:8081}
+          order: 10
+          predicates:
+            - Path=/api/v1/auth/**, /api/v1/users/**, /api/v1/admin/users/**, /api/v1/admin/audit-logs/**
+          filters:
+            - AddRequestHeader=X-Gateway-Forwarded, lms-api-gateway
+            - PreserveHostHeader
+
+        # -----------------------------------------------------------------------
+        # ROUTE 5: Course & Content Service (Order: 20)
+        # -----------------------------------------------------------------------
+        - id: course-service-route
+          uri: ${COURSE_SERVICE_URL:http://course-service:8082}
+          order: 20
+          predicates:
+            - Path=/api/v1/courses/**, /api/v1/categories/**, /api/v1/instructor/courses/**, /api/v1/admin/courses/**, /api/v1/admin/categories/**
+          filters:
+            - AddRequestHeader=X-Gateway-Forwarded, lms-api-gateway
+            - PreserveHostHeader
+
+        # -----------------------------------------------------------------------
+        # ROUTE 6: Enrollment & Progress Service (Order: 30)
+        # -----------------------------------------------------------------------
+        - id: enrollment-service-route
+          uri: ${ENROLLMENT_SERVICE_URL:http://enrollment-service:8083}
+          order: 30
+          predicates:
+            - Path=/api/v1/enrollments/**, /api/v1/me/enrollments/**, /api/v1/lessons/**, /api/v1/certificates/**, /api/v1/progress/**
+          filters:
+            - AddRequestHeader=X-Gateway-Forwarded, lms-api-gateway
+            - PreserveHostHeader
+
+        # -----------------------------------------------------------------------
+        # ROUTE 7: Assessment Service (Order: 40)
+        # -----------------------------------------------------------------------
+        - id: assessment-service-route
+          uri: ${ASSESSMENT_SERVICE_URL:http://assessment-service:8084}
+          order: 40
+          predicates:
+            - Path=/api/v1/quizzes/**, /api/v1/instructor/quizzes/**, /api/v1/instructor/questions/**
+          filters:
+            - AddRequestHeader=X-Gateway-Forwarded, lms-api-gateway
+            - PreserveHostHeader
+
+        # -----------------------------------------------------------------------
+        # ROUTE 8: Notification Service (Order: 50)
+        # -----------------------------------------------------------------------
+        - id: notification-service-route
+          uri: ${NOTIFICATION_SERVICE_URL:http://notification-service:8086}
+          order: 50
+          predicates:
+            - Path=/api/v1/notifications/**
+          filters:
+            - AddRequestHeader=X-Gateway-Forwarded, lms-api-gateway
+            - PreserveHostHeader
+
+# ===============================================================================
+# 4. MANAGEMENT & ACTUATOR CONFIGURATION
+# ===============================================================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,gateway
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+    gateway:
+      enabled: true
+  health:
+    gateway:
+      enabled: true
+
+# ===============================================================================
+# 5. LOGGING CONFIGURATION
+# ===============================================================================
+logging:
+  level:
+    root: INFO
+    org.springframework.cloud.gateway: INFO
+    org.springframework.http.server.reactive: INFO
+    org.springframework.web.reactive: INFO
+    reactor.netty: INFO
+    com.lms.gateway: DEBUG
