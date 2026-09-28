@@ -1,0 +1,80 @@
+name: API Gateway CI
+
+on:
+  push:
+    branches: [ "main", "develop" ]
+  pull_request:
+    branches: [ "main", "develop" ]
+
+jobs:
+  build-and-test:
+    name: Build & Unit/Integration Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21 LTS (Eclipse Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+
+      - name: Compile and Run Tests
+        run: mvn clean verify -B
+
+      - name: Publish Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
+          retention-days: 7
+
+  docker-smoke-test:
+    name: Docker Build & Smoke Test
+    needs: build-and-test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker Image
+        run: |
+          docker build -t lms-api-gateway:${{ github.sha }} .
+
+      - name: Run Container & Smoke Test
+        run: |
+          docker run -d --name test-gateway -p 8080:8080 lms-api-gateway:${{ github.sha }}
+          
+          echo "Waiting 15 seconds for API Gateway to boot up..."
+          sleep 15
+          
+          docker ps
+          
+          echo "Testing /ping endpoint..."
+          curl -f -s http://localhost:8080/ping | grep "PONG" || exit 1
+          
+          echo "Testing /actuator/health endpoint..."
+          curl -f -s http://localhost:8080/actuator/health | grep "UP" || exit 1
+          
+          echo "Testing Internal Route Guard (must return 403)..."
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/internal/courses/123)
+          if [ "$HTTP_CODE" -ne 403 ]; then
+            echo "Security violation: /internal/** returned $HTTP_CODE instead of 403!"
+            exit 1
+          fi
+          
+          echo "Smoke test passed with 100% success!"
+
+      - name: Clean up Docker Container
+        if: always()
+        run: |
+          docker stop test-gateway || true
+          docker rm test-gateway || true
