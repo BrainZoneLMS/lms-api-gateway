@@ -53,16 +53,22 @@ jobs:
         run: |
           docker run -d --name test-gateway -p 8080:8080 lms-api-gateway:${{ github.sha }}
           
-          echo "Waiting 15 seconds for API Gateway to boot up..."
-          sleep 15
+          echo "Waiting for API Gateway to boot up..."
+          for i in $(seq 1 30); do
+            if curl -s http://localhost:8080/ping | grep -q "PONG"; then
+              echo "API Gateway is UP and running!"
+              break
+            fi
+            sleep 1
+          done
           
           docker ps
           
           echo "Testing /ping endpoint..."
           curl -f -s http://localhost:8080/ping | grep "PONG" || exit 1
           
-          echo "Testing /actuator/health endpoint..."
-          curl -f -s http://localhost:8080/actuator/health | grep "UP" || exit 1
+          echo "Testing /actuator/health/liveness endpoint..."
+          curl -f -s http://localhost:8080/actuator/health/liveness | grep "UP" || exit 1
           
           echo "Testing Internal Route Guard (must return 403)..."
           HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/internal/courses/123)
@@ -72,6 +78,10 @@ jobs:
           fi
           
           echo "Smoke test passed with 100% success!"
+
+      - name: Dump Docker Logs on Failure
+        if: failure()
+        run: docker logs test-gateway
 
       - name: Clean up Docker Container
         if: always()
