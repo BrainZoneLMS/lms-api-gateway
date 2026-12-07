@@ -67,7 +67,7 @@ spring:
         # ROUTE 1: Community Service - Course Reviews (Order: 1 - High Priority)
         # -----------------------------------------------------------------------
         - id: community-course-reviews-route
-          uri: ${COMMUNITY_SERVICE_URL:http://community-service:8085}
+          uri: ${COMMUNITY_SERVICE_URL:http://localhost:8085}
           order: 1
           predicates:
             - Path=/api/v1/courses/*/reviews/**, /api/v1/courses/{id}/reviews/**
@@ -79,10 +79,10 @@ spring:
         # ROUTE 2: Community Service - Course Announcements (Order: 2)
         # -----------------------------------------------------------------------
         - id: community-course-announcements-route
-          uri: ${COMMUNITY_SERVICE_URL:http://community-service:8085}
+          uri: ${COMMUNITY_SERVICE_URL:http://localhost:8085}
           order: 2
           predicates:
-            - Path=/api/v1/courses/*/announcements/**, /api/v1/courses/{id}/announcements/**
+            - Path=/api/v1/courses/*/announcements/**, /api/v1/courses/{id}/announcements/**, /api/v1/instructor/courses/*/announcements/**
           filters:
             - AddRequestHeader=X-Gateway-Forwarded, lms-api-gateway
             - PreserveHostHeader
@@ -91,7 +91,7 @@ spring:
         # ROUTE 3: Community Service - Lesson Q&A Discussions (Order: 3)
         # -----------------------------------------------------------------------
         - id: community-lesson-qa-route
-          uri: ${COMMUNITY_SERVICE_URL:http://community-service:8085}
+          uri: ${COMMUNITY_SERVICE_URL:http://localhost:8085}
           order: 3
           predicates:
             - Path=/api/v1/lessons/*/qa/**, /api/v1/lessons/{id}/qa/**
@@ -100,34 +100,65 @@ spring:
             - PreserveHostHeader
 
         # -----------------------------------------------------------------------
-        # ROUTE 4: Auth & Identity Service (Order: 10)
+        # ROUTE 4: Community Service - General Discussions & Forum (Order: 4)
+        # -----------------------------------------------------------------------
+        - id: community-forum-route
+          uri: ${COMMUNITY_SERVICE_URL:http://localhost:8085}
+          order: 4
+          predicates:
+            - Path=/api/v1/community/**, /api/v1/discussions/**
+          filters:
+            - AddRequestHeader=X-Gateway-Forwarded, lms-api-gateway
+            - PreserveHostHeader
+
+        # -----------------------------------------------------------------------
+        # ROUTE 4.5: Enrollment Service - Course Enrollment & Progress (Order: 5 - High Priority)
+        # -----------------------------------------------------------------------
+        - id: enrollment-courses-route
+          uri: ${ENROLLMENT_SERVICE_URL:http://localhost:8083}
+          order: 5
+          predicates:
+            - Path=/api/v1/courses/*/enroll,
+             /api/v1/courses/{id}/enroll,
+             /api/v1/courses/*/enrollment-status, 
+             /api/v1/courses/{id}/enrollment-status, 
+             /api/v1/courses/*/progress, 
+             /api/v1/courses/{id}/progress, 
+             /api/v1/courses/lessons/**, 
+             /api/v1/courses/progress/sync
+          filters:
+            - AddRequestHeader=X-Gateway-Forwarded, lms-api-gateway
+            - PreserveHostHeader
+
+        # -----------------------------------------------------------------------
+        # ROUTE 5: Auth & Identity Service (Order: 10)
         # -----------------------------------------------------------------------
         - id: auth-service-route
-          uri: ${AUTH_SERVICE_URL:http://auth-service:8081}
+          uri: ${AUTH_SERVICE_URL:http://localhost:8081}
           order: 10
           predicates:
-            - Path=/api/v1/auth/**, /api/v1/users/**, /api/v1/admin/users/**, /api/v1/admin/audit-logs/**
+            - Path=/api/v1/auth/**, /api/v1/users/**, /api/v1/user/**, /api/v1/admin/users/**, /api/v1/admin/audit-logs/**, /api/v1/admin/*/roles/**, /api/v1/admin/*/status/**, /api/v1/admin/delete/**
           filters:
             - AddRequestHeader=X-Gateway-Forwarded, lms-api-gateway
             - PreserveHostHeader
 
         # -----------------------------------------------------------------------
-        # ROUTE 5: Course & Content Service (Order: 20)
+        # ROUTE 6: Course & Content Service (Order: 20)
         # -----------------------------------------------------------------------
         - id: course-service-route
-          uri: ${COURSE_SERVICE_URL:http://course-service:8082}
+          uri: ${COURSE_SERVICE_URL:http://localhost:8082}
           order: 20
           predicates:
-            - Path=/api/v1/courses/**, /api/v1/categories/**, /api/v1/instructor/courses/**, /api/v1/admin/courses/**, /api/v1/admin/categories/**
+            - Path=/api/v1/courses/**, /api/v1/categories/**, /api/v1/instructor/courses/**, /api/v1/instructor/chapters/**, /api/v1/instructor/lessons/**, /api/v1/instructor/attachments/**, /api/v1/admin/courses/**, /api/v1/admin/categories/**
           filters:
             - AddRequestHeader=X-Gateway-Forwarded, lms-api-gateway
             - PreserveHostHeader
 
         # -----------------------------------------------------------------------
-        # ROUTE 6: Enrollment & Progress Service (Order: 30)
+        # ROUTE 7: Enrollment & Progress Service (Order: 30)
         # -----------------------------------------------------------------------
         - id: enrollment-service-route
-          uri: ${ENROLLMENT_SERVICE_URL:http://enrollment-service:8083}
+          uri: ${ENROLLMENT_SERVICE_URL:http://localhost:8083}
           order: 30
           predicates:
             - Path=/api/v1/enrollments/**, /api/v1/me/enrollments/**, /api/v1/lessons/**, /api/v1/certificates/**, /api/v1/progress/**
@@ -136,22 +167,22 @@ spring:
             - PreserveHostHeader
 
         # -----------------------------------------------------------------------
-        # ROUTE 7: Assessment Service (Order: 40)
+        # ROUTE 8: Assessment Service (Order: 40)
         # -----------------------------------------------------------------------
         - id: assessment-service-route
-          uri: ${ASSESSMENT_SERVICE_URL:http://assessment-service:8084}
+          uri: ${ASSESSMENT_SERVICE_URL:http://localhost:8084}
           order: 40
           predicates:
-            - Path=/api/v1/quizzes/**, /api/v1/instructor/quizzes/**, /api/v1/instructor/questions/**
+            - Path=/api/v1/quizzes/**, /api/v1/assessments/**, /api/v1/instructor/quizzes/**, /api/v1/instructor/questions/**, /api/v1/instructor/question-banks/**
           filters:
             - AddRequestHeader=X-Gateway-Forwarded, lms-api-gateway
             - PreserveHostHeader
 
         # -----------------------------------------------------------------------
-        # ROUTE 8: Notification Service (Order: 50)
+        # ROUTE 9: Notification Service (Order: 50)
         # -----------------------------------------------------------------------
         - id: notification-service-route
-          uri: ${NOTIFICATION_SERVICE_URL:http://notification-service:8086}
+          uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8086}
           order: 50
           predicates:
             - Path=/api/v1/notifications/**

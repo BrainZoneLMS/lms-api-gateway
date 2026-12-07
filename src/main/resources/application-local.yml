@@ -1,23 +1,9 @@
 # ===============================================================================
 # LOCAL ENVIRONMENT OVERRIDES (Trực tiếp trên Host máy lập trình viên)
 # ===============================================================================
-spring:
-  cloud:
-    gateway:
-      routes:
-        - id: community-course-reviews-route
-          uri: http://localhost:8085
-        - id: community-course-announcements-route
-          uri: http://localhost:8085
-        - id: community-lesson-qa-route
-          uri: http://localhost:8085
-        - id: auth-service-route
-          uri: http://localhost:8081
-        - id: course-service-route
-          uri: http://localhost:8082
-        - id: enrollment-service-route
-          uri: http://localhost:8083
-        - id: assessment-service-route
-          uri: http://localhost:8084
-        - id: notification-service-route
-          uri: http://localhost:8086
+AUTH_SERVICE_URL: http://localhost:8081
+COURSE_SERVICE_URL: http://localhost:8082
+ENROLLMENT_SERVICE_URL: http://localhost:8083
+ASSESSMENT_SERVICE_URL: http://localhost:8084
+COMMUNITY_SERVICE_URL: http://localhost:8085
+NOTIFICATION_SERVICE_URL: http://localhost:8086

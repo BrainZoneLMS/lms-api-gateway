@@ -29,6 +29,14 @@ class RoutePredicatesTest {
     @Autowired
     private WebTestClient webTestClient;
 
+    @org.junit.jupiter.api.BeforeEach
+    void setUp() {
+        this.webTestClient = webTestClient.mutate()
+            .baseUrl("http://localhost:" + port)
+            .defaultHeader("Host", "localhost:" + port)
+            .build();
+    }
+
     private static WireMockServer wireMockServer;
 
     @BeforeAll
@@ -39,10 +47,14 @@ class RoutePredicatesTest {
 
         // Mock response cho ping các dịch vụ
         stubFor(get(urlEqualTo("/api/v1/auth/ping")).willReturn(ok("AUTH_PONG")));
+        stubFor(get(urlEqualTo("/api/v1/user/me")).willReturn(ok("USER_ME_PONG")));
         stubFor(get(urlEqualTo("/api/v1/courses/ping")).willReturn(ok("COURSE_PONG")));
+        stubFor(get(urlEqualTo("/api/v1/instructor/chapters/ping")).willReturn(ok("COURSE_CHAPTER_PONG")));
         stubFor(get(urlEqualTo("/api/v1/enrollments/ping")).willReturn(ok("ENROLLMENT_PONG")));
         stubFor(get(urlEqualTo("/api/v1/quizzes/ping")).willReturn(ok("ASSESSMENT_PONG")));
+        stubFor(get(urlEqualTo("/api/v1/assessments/ping")).willReturn(ok("ASSESSMENT_PING_PONG")));
         stubFor(get(urlEqualTo("/api/v1/courses/1/reviews/ping")).willReturn(ok("COMMUNITY_PONG")));
+        stubFor(get(urlEqualTo("/api/v1/community/ping")).willReturn(ok("COMMUNITY_FORUM_PONG")));
         stubFor(get(urlEqualTo("/api/v1/notifications/ping")).willReturn(ok("NOTIFICATION_PONG")));
         stubFor(get(urlEqualTo("/actuator/health")).willReturn(okJson("{\"status\":\"UP\"}")));
     }
@@ -71,6 +83,42 @@ class RoutePredicatesTest {
             .exchange()
             .expectStatus().isOk()
             .expectBody(String.class).isEqualTo("AUTH_PONG");
+    }
+
+    @Test
+    @DisplayName("Forward chính xác request /api/v1/user/me tới Auth Service")
+    void testAuthUserMeRoute() {
+        webTestClient.get().uri("/api/v1/user/me")
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody(String.class).isEqualTo("USER_ME_PONG");
+    }
+
+    @Test
+    @DisplayName("Forward chính xác request /api/v1/community/ping tới Community Service")
+    void testCommunityForumRoute() {
+        webTestClient.get().uri("/api/v1/community/ping")
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody(String.class).isEqualTo("COMMUNITY_FORUM_PONG");
+    }
+
+    @Test
+    @DisplayName("Forward chính xác request /api/v1/assessments/ping tới Assessment Service")
+    void testAssessmentPingRoute() {
+        webTestClient.get().uri("/api/v1/assessments/ping")
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody(String.class).isEqualTo("ASSESSMENT_PING_PONG");
+    }
+
+    @Test
+    @DisplayName("Forward chính xác request /api/v1/instructor/chapters/ping tới Course Service")
+    void testInstructorChapterRoute() {
+        webTestClient.get().uri("/api/v1/instructor/chapters/ping")
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody(String.class).isEqualTo("COURSE_CHAPTER_PONG");
     }
 
     @Test
@@ -115,5 +163,28 @@ class RoutePredicatesTest {
             .expectBody()
             .jsonPath("$.service").isEqualTo("lms-api-gateway")
             .jsonPath("$.status").isEqualTo("PONG");
+    }
+
+    @Test
+    @DisplayName("Kiểm tra endpoint /actuator/gateway/routes trả về đúng 12 routes chuẩn theo contract application.yml")
+    void testActuatorGatewayRoutes() {
+        webTestClient.get().uri("/actuator/gateway/routes")
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody()
+            .jsonPath("$.length()").isEqualTo(12)
+            .jsonPath("$[?(@.route_id == 'community-course-reviews-route')]").exists()
+            .jsonPath("$[?(@.route_id == 'community-course-announcements-route')]").exists()
+            .jsonPath("$[?(@.route_id == 'community-lesson-qa-route')]").exists()
+            .jsonPath("$[?(@.route_id == 'community-forum-route')]").exists()
+            .jsonPath("$[?(@.route_id == 'enrollment-courses-contract-route')]").exists()
+            .jsonPath("$[?(@.route_id == 'enrollment-me-contract-route')]").exists()
+            .jsonPath("$[?(@.route_id == 'assessment-instructor-contract-route')]").exists()
+            .jsonPath("$[?(@.route_id == 'auth-service-route')]").exists()
+            .jsonPath("$[?(@.route_id == 'course-service-route')]").exists()
+            .jsonPath("$[?(@.route_id == 'enrollment-service-route')]").exists()
+            .jsonPath("$[?(@.route_id == 'assessment-service-route')]").exists()
+            .jsonPath("$[?(@.route_id == 'notification-service-route')]").exists()
+            .jsonPath("$[?(@.route_id =~ /.*-dsl/)]").doesNotExist();
     }
 }

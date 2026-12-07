@@ -16,22 +16,22 @@ public class DownstreamServicesHealthIndicator implements ReactiveHealthIndicato
 
     private final WebClient webClient;
 
-    @Value("${AUTH_SERVICE_URL:http://auth-service:8081}")
+    @Value("${AUTH_SERVICE_URL:http://localhost:8081}")
     private String authUrl;
 
-    @Value("${COURSE_SERVICE_URL:http://course-service:8082}")
+    @Value("${COURSE_SERVICE_URL:http://localhost:8082}")
     private String courseUrl;
 
-    @Value("${ENROLLMENT_SERVICE_URL:http://enrollment-service:8083}")
+    @Value("${ENROLLMENT_SERVICE_URL:http://localhost:8083}")
     private String enrollmentUrl;
 
-    @Value("${ASSESSMENT_SERVICE_URL:http://assessment-service:8084}")
+    @Value("${ASSESSMENT_SERVICE_URL:http://localhost:8084}")
     private String assessmentUrl;
 
-    @Value("${COMMUNITY_SERVICE_URL:http://community-service:8085}")
+    @Value("${COMMUNITY_SERVICE_URL:http://localhost:8085}")
     private String communityUrl;
 
-    @Value("${NOTIFICATION_SERVICE_URL:http://notification-service:8086}")
+    @Value("${NOTIFICATION_SERVICE_URL:http://localhost:8086}")
     private String notificationUrl;
 
     public DownstreamServicesHealthIndicator(WebClient.Builder webClientBuilder) {

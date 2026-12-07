@@ -119,11 +119,12 @@ Mọi API công khai từ client bắt buộc phải có tiền tố `/api/v1/**
 | **1** | `community-course-reviews` | **1** | `/api/v1/courses/*/reviews/**`,<br>`/api/v1/courses/{id}/reviews/**` | GET, POST, DELETE | `http://community-service:8085` | Đánh giá sao & nhận xét khóa học |
 | **2** | `community-course-announcements`| **2** | `/api/v1/courses/*/announcements/**`,<br>`/api/v1/courses/{id}/announcements/**` | GET, POST, DELETE | `http://community-service:8085` | Bản tin thông báo từ Giảng viên |
 | **3** | `community-lesson-qa` | **3** | `/api/v1/lessons/*/qa/**`,<br>`/api/v1/lessons/{id}/qa/**` | GET, POST, PUT, DELETE | `http://community-service:8085` | Hỏi đáp thảo luận theo bài học |
-| **4** | `auth-service-route` | **10** | `/api/v1/auth/**`,<br>`/api/v1/users/**`,<br>`/api/v1/admin/users/**`,<br>`/api/v1/admin/audit-logs/**` | ALL | `http://auth-service:8081` | Định danh, JWT, phân quyền, Profile |
-| **5** | `course-service-route` | **20** | `/api/v1/courses/**`,<br>`/api/v1/categories/**`,<br>`/api/v1/instructor/courses/**`,<br>`/api/v1/admin/courses/**` | ALL | `http://course-service:8082` | Quản lý khóa học, đề cương, Shadow Draft |
-| **6** | `enrollment-service-route` | **30** | `/api/v1/enrollments/**`,<br>`/api/v1/me/enrollments/**`,<br>`/api/v1/lessons/**`,<br>`/api/v1/certificates/**`,<br>`/api/v1/progress/**` | ALL | `http://enrollment-service:8083` | Ghi danh, tiến độ học, Chứng chỉ PDF |
-| **7** | `assessment-service-route` | **40** | `/api/v1/quizzes/**`,<br>`/api/v1/instructor/quizzes/**`,<br>`/api/v1/instructor/questions/**` | ALL | `http://assessment-service:8084` | Ngân hàng câu hỏi, bài thi Quiz, chấm điểm |
-| **8** | `notification-service-route` | **50** | `/api/v1/notifications/**` | ALL | `http://notification-service:8086` | Trung tâm thông báo In-app |
+| **4** | `community-forum-route` | **4** | `/api/v1/community/**`,<br>`/api/v1/discussions/**` | ALL | `http://community-service:8085` | Diễn đàn cộng đồng & thảo luận chung |
+| **5** | `auth-service-route` | **10** | `/api/v1/auth/**`,<br>`/api/v1/users/**`,<br>`/api/v1/user/**`,<br>`/api/v1/admin/users/**`,<br>`/api/v1/admin/audit-logs/**`,<br>`/api/v1/admin/*/roles/**`,<br>`/api/v1/admin/*/status/**`,<br>`/api/v1/admin/delete/**` | ALL | `http://auth-service:8081` | Định danh, JWT, phân quyền, Profile |
+| **6** | `course-service-route` | **20** | `/api/v1/courses/**`,<br>`/api/v1/categories/**`,<br>`/api/v1/instructor/courses/**`,<br>`/api/v1/instructor/chapters/**`,<br>`/api/v1/instructor/lessons/**`,<br>`/api/v1/instructor/attachments/**`,<br>`/api/v1/admin/courses/**`,<br>`/api/v1/admin/categories/**` | ALL | `http://course-service:8082` | Quản lý khóa học, đề cương, Shadow Draft |
+| **7** | `enrollment-service-route` | **30** | `/api/v1/enrollments/**`,<br>`/api/v1/me/enrollments/**`,<br>`/api/v1/lessons/**`,<br>`/api/v1/certificates/**`,<br>`/api/v1/progress/**` | ALL | `http://enrollment-service:8083` | Ghi danh, tiến độ học, Chứng chỉ PDF |
+| **8** | `assessment-service-route` | **40** | `/api/v1/quizzes/**`,<br>`/api/v1/assessments/**`,<br>`/api/v1/instructor/quizzes/**`,<br>`/api/v1/instructor/questions/**`,<br>`/api/v1/instructor/question-banks/**` | ALL | `http://assessment-service:8084` | Ngân hàng câu hỏi, bài thi Quiz, chấm điểm |
+| **9** | `notification-service-route` | **50** | `/api/v1/notifications/**` | ALL | `http://notification-service:8086` | Trung tâm thông báo In-app |
 
 ### 2.2. Cơ Chế Thứ Tự Ưu Tiên Tuyến (Route Order Precedence) {#route-order-precedence}
 
