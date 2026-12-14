@@ -190,6 +190,18 @@ spring:
             - AddRequestHeader=X-Gateway-Forwarded, lms-api-gateway
             - PreserveHostHeader
 
+        # -----------------------------------------------------------------------
+        # ROUTE 10: Recommendation Service - AI Hybrid Recommender (Order: 60)
+        # -----------------------------------------------------------------------
+        - id: recommendation-service-route
+          uri: ${RECOMMENDATION_SERVICE_URL:http://localhost:8087}
+          order: 60
+          predicates:
+            - Path=/api/v1/recommendations/**
+          filters:
+            - AddRequestHeader=X-Gateway-Forwarded, lms-api-gateway
+            - PreserveHostHeader
+
 # ===============================================================================
 # 4. MANAGEMENT & ACTUATOR CONFIGURATION
 # ===============================================================================
