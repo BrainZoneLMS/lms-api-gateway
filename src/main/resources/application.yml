@@ -40,6 +40,8 @@ spring:
               - Access-Control-Request-Headers
               - Idempotency-Key
               - X-Device-Id
+              - X-User-Id
+              - X-User-Roles
             exposedHeaders:
               - Authorization
               - Content-Disposition
