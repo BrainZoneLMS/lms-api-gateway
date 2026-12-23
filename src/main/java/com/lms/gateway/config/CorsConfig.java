@@ -38,7 +38,9 @@ public class CorsConfig {
             "Access-Control-Request-Method",
             "Access-Control-Request-Headers",
             "Idempotency-Key",
-            "X-Device-Id"
+            "X-Device-Id",
+            "X-User-Id",
+            "X-User-Roles"
         ));
         
         // 4. Phơi bày các Headers phản hồi cho Frontend
