@@ -64,7 +64,9 @@ public class GatewayRouteConfig {
             // -------------------------------------------------------------------
             .route("community-lesson-qa-route", r -> r
                 .order(3)
-                .path("/api/v1/lessons/{lessonId}/qa/**")
+                .path("/api/v1/lessons/{lessonId}/qa/**",
+                      "/api/v1/qa/**",
+                      "/api/v1/instructor/qa/**")
                 .filters(f -> f.addRequestHeader(GATEWAY_FORWARDED_HEADER, GATEWAY_FORWARDED_VALUE)
                                .preserveHostHeader())
                 .metadata("response-timeout", Duration.ofSeconds(5))

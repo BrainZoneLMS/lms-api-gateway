@@ -55,6 +55,10 @@ class RoutePredicatesTest {
         stubFor(get(urlEqualTo("/api/v1/assessments/ping")).willReturn(ok("ASSESSMENT_PING_PONG")));
         stubFor(get(urlEqualTo("/api/v1/courses/1/reviews/ping")).willReturn(ok("COMMUNITY_PONG")));
         stubFor(get(urlEqualTo("/api/v1/community/ping")).willReturn(ok("COMMUNITY_FORUM_PONG")));
+        stubFor(post(urlEqualTo("/api/v1/qa/threads/f1d73e4a-335f-47ca-b3a4-1376c98918d8/answers"))
+            .willReturn(ok("QA_ANSWER_CREATED")));
+        stubFor(patch(urlEqualTo("/api/v1/instructor/qa/threads/f1d73e4a-335f-47ca-b3a4-1376c98918d8/pin"))
+            .willReturn(ok("QA_THREAD_PINNED")));
         stubFor(get(urlEqualTo("/api/v1/notifications/ping")).willReturn(ok("NOTIFICATION_PONG")));
         stubFor(get(urlEqualTo("/actuator/health")).willReturn(okJson("{\"status\":\"UP\"}")));
     }
@@ -101,6 +105,30 @@ class RoutePredicatesTest {
             .exchange()
             .expectStatus().isOk()
             .expectBody(String.class).isEqualTo("COMMUNITY_FORUM_PONG");
+    }
+
+    @Test
+    @DisplayName("Forward chính xác request POST /api/v1/qa/threads/{threadId}/answers tới Community Service")
+    void testCommunityQaAnswerRoute() {
+        webTestClient.post().uri("/api/v1/qa/threads/f1d73e4a-335f-47ca-b3a4-1376c98918d8/answers")
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody(String.class).isEqualTo("QA_ANSWER_CREATED");
+
+        verify(postRequestedFor(urlEqualTo("/api/v1/qa/threads/f1d73e4a-335f-47ca-b3a4-1376c98918d8/answers"))
+            .withHeader("X-Gateway-Forwarded", equalTo("lms-api-gateway")));
+    }
+
+    @Test
+    @DisplayName("Forward chính xác request PATCH /api/v1/instructor/qa/threads/{threadId}/pin tới Community Service")
+    void testCommunityInstructorQaRoute() {
+        webTestClient.patch().uri("/api/v1/instructor/qa/threads/f1d73e4a-335f-47ca-b3a4-1376c98918d8/pin")
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody(String.class).isEqualTo("QA_THREAD_PINNED");
+
+        verify(patchRequestedFor(urlEqualTo("/api/v1/instructor/qa/threads/f1d73e4a-335f-47ca-b3a4-1376c98918d8/pin"))
+            .withHeader("X-Gateway-Forwarded", equalTo("lms-api-gateway")));
     }
 
     @Test
