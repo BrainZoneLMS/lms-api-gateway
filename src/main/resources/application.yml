@@ -96,7 +96,7 @@ spring:
           uri: ${COMMUNITY_SERVICE_URL:http://localhost:8085}
           order: 3
           predicates:
-            - Path=/api/v1/lessons/*/qa/**, /api/v1/lessons/{id}/qa/**
+            - Path=/api/v1/lessons/*/qa/**, /api/v1/lessons/{id}/qa/**, /api/v1/qa/**, /api/v1/instructor/qa/**
           filters:
             - AddRequestHeader=X-Gateway-Forwarded, lms-api-gateway
             - PreserveHostHeader
