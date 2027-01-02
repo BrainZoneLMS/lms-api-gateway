@@ -103,7 +103,7 @@ public class GatewayRouteConfig {
             // -------------------------------------------------------------------
             .route("enrollment-me-contract-route", r -> r
                 .order(6)
-                .path("/api/v1/me/enrollments", "/api/v1/me/enrollments/**")
+                .path("/api/v1/me/enrollments", "/api/v1/me/enrollments/**", "/api/v1/me/notes", "/api/v1/me/notes/**")
                 .filters(f -> f.addRequestHeader(GATEWAY_FORWARDED_HEADER, GATEWAY_FORWARDED_VALUE)
                                .preserveHostHeader())
                 .metadata("response-timeout", Duration.ofSeconds(5))
